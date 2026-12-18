@@ -1,0 +1,9 @@
+node_modules/
+*.tgz
+coverage/
+.env
+.env.*
+*.log
+hellbeast-*/
+hb fixture-*/
+LAUNCH.ru.md

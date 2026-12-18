@@ -1,0 +1,47 @@
+{
+  "name": "hellbeast",
+  "version": "0.3.0",
+  "description": "Automatic local code review for Codex and Claude Code, with optional test-guided patch reduction",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/david1011pro/HellBeast.git"
+  },
+  "homepage": "https://github.com/david1011pro/HellBeast#readme",
+  "bugs": {
+    "url": "https://github.com/david1011pro/HellBeast/issues"
+  },
+  "keywords": ["codex", "claude-code", "mcp", "code-review", "static-analysis", "typescript", "ast", "git", "patch-minimization"],
+  "type": "module",
+  "bin": {
+    "hellbeast": "cli.js"
+  },
+  "files": [
+    "cli.js",
+    "audit.js",
+    "hooks.js",
+    "install.js",
+    "engine.js",
+    "syntax.js",
+    "demo.js",
+    "README.zh-CN.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node demo.js",
+    "format": "prettier --write \"*.js\" \"test/*.js\"",
+    "check": "prettier --check \"*.js\" \"test/*.js\" && npm test"
+  },
+  "license": "UNLICENSED",
+  "bundleDependencies": [
+    "typescript"
+  ],
+  "dependencies": {
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}

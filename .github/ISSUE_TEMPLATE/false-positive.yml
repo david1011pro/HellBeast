@@ -1,0 +1,25 @@
+name: Report a false positive
+description: Help improve an audit rule with a minimal example.
+title: "[Review] "
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Finding and HellBeast version
+      placeholder: forwarding-wrapper, v0.3.0
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Small anonymized example
+      description: Remove secrets, customer data and private paths. Include only code you can share.
+      render: typescript
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why should this change stay?
+    validations:
+      required: true
