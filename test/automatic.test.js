@@ -104,7 +104,7 @@ test('turn baseline excludes old noise and stop continuation occurs once', (t) =
   assert.deepEqual(hook('Stop'), {})
 })
 test('Claude edits and Codex patches honor explicit function protection; shell changes are reviewed', (t) => {
-  const { hook, put } = fixture(t)
+  const { hook, put, cwd } = fixture(t)
   put('.hellbeast.json', '{"protect":["calc.js#other"]}')
   hook('UserPromptSubmit')
   const edit = (old_string, new_string) =>
@@ -113,7 +113,12 @@ test('Claude edits and Codex patches honor explicit function protection; shell c
       tool_input: { file_path: 'calc.js', old_string, new_string },
     })
   assert.deepEqual(edit('return a+b', 'return a*b'), {})
-  assert.equal(edit('return 1', 'return 2').hookSpecificOutput.permissionDecision, 'deny')
+  const protectedResult = edit('return 1', 'return 2')
+  assert.equal(
+    protectedResult.hookSpecificOutput?.permissionDecision,
+    'deny',
+    JSON.stringify({ cwd, root: project(cwd).root, protectedResult }),
+  )
   const patch =
     '*** Begin Patch\n*** Update File: calc.js\n@@\n-export function other(){return 1}\n+export function other(){return 2}\n*** End Patch'
   assert.equal(
@@ -124,24 +129,20 @@ test('Claude edits and Codex patches honor explicit function protection; shell c
   put('calc.js', 'export function other(){return 2}')
   assert.match(hook('Stop').reason, /outside-scope/)
 })
-test(
-  'scope guards follow a workspace alias for existing and new files',
-  { skip: process.platform === 'win32' },
-  (t) => {
-    const { root, cwd, put, hook } = fixture(t)
-    const alias = join(root, 'alias')
-    symlinkSync(cwd, alias, 'dir')
-    put('.hellbeast.json', '{"protect":["calc.js","locked"]}')
-    for (const file_path of ['calc.js', join(alias, 'locked', 'new.ts')]) {
-      const response = hook('PreToolUse', {
-        cwd: alias,
-        tool_name: 'Write',
-        tool_input: { file_path, content: 'export {}' },
-      })
-      assert.equal(response.hookSpecificOutput.permissionDecision, 'deny')
-    }
-  },
-)
+test('scope guards follow a workspace alias for existing and new files', (t) => {
+  const { root, cwd, put, hook } = fixture(t)
+  const alias = join(root, 'alias')
+  symlinkSync(cwd, alias, process.platform === 'win32' ? 'junction' : 'dir')
+  put('.hellbeast.json', '{"protect":["calc.js","locked"]}')
+  for (const file_path of ['calc.js', join(alias, 'locked', 'new.ts')]) {
+    const response = hook('PreToolUse', {
+      cwd: alias,
+      tool_name: 'Write',
+      tool_input: { file_path, content: 'export {}' },
+    })
+    assert.equal(response.hookSpecificOutput.permissionDecision, 'deny')
+  }
+})
 test('references to named functions detect potential unrelated edits', (t) => {
   const { hook, put } = fixture(t)
   hook('UserPromptSubmit', { prompt: 'fix total()' })

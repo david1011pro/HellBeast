@@ -10,7 +10,7 @@ function canonicalTarget(cwd, file) {
   const suffix = []
   while (true) {
     try {
-      return join(realpathSync(parent), ...suffix)
+      return join(realpathSync.native(parent), ...suffix)
     } catch (e) {
       if (e.code !== 'ENOENT' || dirname(parent) === parent) throw e
       suffix.unshift(basename(parent))

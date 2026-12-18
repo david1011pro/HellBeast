@@ -137,9 +137,9 @@ export function project(repo) {
       windowsHide: true,
       maxBuffer: 16 * 1024 * 1024,
     })
-  let root = realpathSync(repo)
+  let root = realpathSync.native(repo)
   try {
-    root = realpathSync(git('rev-parse', '--show-toplevel').trim())
+    root = realpathSync.native(git('rev-parse', '--show-toplevel').trim())
   } catch {
     throw Error('not_a_git_worktree')
   }
@@ -148,7 +148,7 @@ export function project(repo) {
     try {
       const meta = lstatSync(target)
       if (!meta.isFile() || meta.size > maxSize) return null
-      const rel = relative(root, realpathSync(target))
+      const rel = relative(root, realpathSync.native(target))
       if (isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep)) return null
       return readFileSync(target, 'utf8')
     } catch (e) {
