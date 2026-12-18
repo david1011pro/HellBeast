@@ -6,20 +6,25 @@
 
 HellBeast 可以在 Codex 或 Claude Code 完成任务前自动检查 JavaScript 和 TypeScript 代码改动。即使项目没有测试，也能在本地发现重复函数、未使用的声明、简单的转发函数和未找到导入记录的新增依赖。工具不会自动删除代码。
 
-## 无测试模式
+## 一条命令安装
 
-安装 Node.js 22+ 和 Git 后，可以直接运行示例。此命令不会安装钩子。
+Windows 用户使用 [Scoop](https://github.com/david1011pro/scoop-bucket)。
 
-```sh
-npx --yes https://github.com/david1011pro/HellBeast/releases/download/v0.3.0/hellbeast-0.3.0.tgz demo
+```powershell
+scoop install https://raw.githubusercontent.com/david1011pro/scoop-bucket/main/bucket/hellbeast.json
 ```
 
-在源码目录中运行 `npm ci --ignore-scripts`，然后用 `node demo.js --audit` 体验四种检查。运行 `node cli.js audit --repo 项目路径` 可以检查自己的 Git 工作区。通过 MCP 调用 `audit_patch` 也不需要提供测试命令。
+macOS 和 Linux 用户使用 [Homebrew](https://github.com/david1011pro/homebrew-tap)。
+
+```sh
+brew install david1011pro/tap/hellbeast
+```
+
+请先安装对应的包管理器。上述两种方式都会安装 Node.js 和 Git，无需运行 npm 命令。运行 `hellbeast demo` 体验四种检查，再到 Git 项目目录中运行 `hellbeast audit` 查看自己的改动。通过 MCP 调用 `audit_patch` 也不需要提供测试命令。
 
 使用发布包时，选择需要的客户端。
 
 ```sh
-npm install -g https://github.com/david1011pro/HellBeast/releases/download/v0.3.0/hellbeast-0.3.0.tgz
 hellbeast install codex
 hellbeast doctor codex
 ```
@@ -30,11 +35,10 @@ Claude Code 用户可将 codex 改为 claude。在客户端审核并信任新增
 
 ## 有测试时缩小补丁
 
-需要 Node.js 22 或更高版本以及 Git。在源码目录中运行以下命令。
+运行以下命令，比较两种缩小补丁的策略。
 
 ```sh
-npm ci --ignore-scripts
-npm run demo
+hellbeast demo --reduce
 ```
 
 演示会在临时仓库中修改计价函数。同一个 Git 差异块中包含四行新增代码，其中只有一行修正了数量计算。按差异块搜索时，四行都会保留。使用抽象语法树（AST）搜索时，最终只保留 `return price * qty;`。这是一个特定示例，实际效果取决于项目和测试覆盖范围。

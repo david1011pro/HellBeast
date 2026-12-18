@@ -15,8 +15,26 @@
 </p>
 
 <p align="center">
-  <a href="#try-it">Try it</a> · <a href="#automatic-review">Automatic review</a> · <a href="https://github.com/david1011pro/HellBeast/blob/main/docs/guide.md">CLI &amp; MCP guide</a> · <a href="https://github.com/david1011pro/HellBeast/blob/main/README.zh-CN.md">简体中文</a>
+  <a href="#install">Install</a> · <a href="#automatic-review">Automatic review</a> · <a href="https://github.com/david1011pro/HellBeast/blob/main/docs/guide.md">CLI &amp; MCP guide</a> · <a href="https://github.com/david1011pro/HellBeast/blob/main/README.zh-CN.md">简体中文</a>
 </p>
+
+## Install
+
+**Windows** · [Scoop](https://github.com/david1011pro/scoop-bucket)
+
+```powershell
+scoop install https://raw.githubusercontent.com/david1011pro/scoop-bucket/main/bucket/hellbeast.json
+```
+
+**macOS and Linux** · [Homebrew](https://github.com/david1011pro/homebrew-tap)
+
+```sh
+brew install david1011pro/tap/hellbeast
+```
+
+Choose one command with your package manager already installed. Both packages bring in Node.js and Git. No npm command or account required.
+
+Run `hellbeast demo` to try the example below, then `hellbeast audit` inside a Git project to review your own changes. Both commands leave your agent settings alone.
 
 ## One price fix. Four things worth checking.
 
@@ -31,7 +49,8 @@ You asked for a quantity discount. Your agent added a second copy of the calcula
 
 **You decide what stays.** HellBeast leaves the working files alone. A wrapper can be an intentional API, and a dependency can load dynamically.
 
-## Try it
+<details>
+<summary>Alternative installation from the GitHub release with npm</summary>
 
 With **Node.js 22+ and Git**, run this self-contained example. It creates a temporary repository and installs no hooks.
 
@@ -45,6 +64,8 @@ To review a real diff, install the CLI and run it inside a Git project.
 npm install -g https://github.com/david1011pro/HellBeast/releases/download/v0.3.0/hellbeast-0.3.0.tgz
 hellbeast audit
 ```
+
+</details>
 
 The audit returns JSON. It uses the TypeScript parser and local Git data. No model key, telemetry or background service.
 

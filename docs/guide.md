@@ -2,24 +2,30 @@
 
 [Quick start](../README.md) · [简体中文](../README.zh-CN.md)
 
-## Try the no-test demo
+## Install and try the no-test demo
 
-```sh
-npm ci --ignore-scripts
-node demo.js --audit
+With Scoop on Windows, install the [project manifest](https://github.com/david1011pro/scoop-bucket).
+
+```powershell
+scoop install https://raw.githubusercontent.com/david1011pro/scoop-bucket/main/bucket/hellbeast.json
 ```
 
-One tiny fixture contains a duplicate calculation, an unused variable, a forwarding
-wrapper and a dependency with no detected import. The demo asserts all four findings.
-It installs no hooks. To inspect your own project, run
-`node cli.js audit --repo /path/to/project` from the source directory.
-
-## Install once
-
-Install the release archive from a trusted source, then choose your agent.
+With Homebrew on macOS or Linux, install the [project formula](https://github.com/david1011pro/homebrew-tap).
 
 ```sh
-npm install -g --offline --ignore-scripts --no-audit --no-fund ./hellbeast-0.3.0.tgz
+brew install david1011pro/tap/hellbeast
+```
+
+Run `hellbeast demo`. One tiny fixture contains a duplicate calculation, an unused variable, a forwarding
+wrapper and a dependency with no detected import. The demo asserts all four findings.
+It installs no hooks. To inspect your own project, run
+`hellbeast audit --repo /path/to/project`.
+
+## Optional automatic reviews
+
+Once the CLI is installed, choose your agent.
+
+```sh
 hellbeast install codex
 hellbeast doctor codex
 ```
@@ -74,7 +80,7 @@ UTF-16 length by four. It cannot measure billed tokens or actual savings.
 ## Optional test-guided reduction
 
 With an acceptance command, HellBeast searches for a smaller Git patch that still
-passes. Use `npm run demo` to compare Git hunks with AST edits.
+passes. Use `hellbeast demo --reduce` to compare Git hunks with AST edits.
 
 The archive bundles the TypeScript parser. The demo creates a temporary Git
 repository, checks three quantities, compares two strategies and deletes its own
@@ -95,14 +101,13 @@ The hunk strategy retains all four additions. The AST strategy retains only
 
 ## Run on your own project
 
-Use a trusted Git repository with at least one commit. From the HellBeast source
-directory, pass the target root explicitly. For an installed package, replace
-`node cli.js` with `node node_modules/hellbeast/cli.js`.
+Use a trusted Git repository with at least one commit for patch reduction.
+Pass the target root explicitly or run from the project root.
 
 ```sh
-node cli.js inspect --repo /path/to/project
-node cli.js reduce --repo /path/to/project --only src --keep src/metrics.ts -- node checks/acceptance.cjs
-node cli.js reduce --repo /path/to/project --base HEAD~1 --confirm 2 --summary -- node --test
+hellbeast inspect --repo /path/to/project
+hellbeast reduce --repo /path/to/project --only src --keep src/metrics.ts -- node checks/acceptance.cjs
+hellbeast reduce --repo /path/to/project --base HEAD~1 --confirm 2 --summary -- node --test
 ```
 
 The executable and its arguments follow `--` and run directly, without a shell.
@@ -128,7 +133,7 @@ after `--` to include automatic script protection in its analysis.
 ## Connect an agent
 
 Hooks do not require MCP. For on-demand static review only, start
-`node cli.js mcp --repo /path/to/project` and call `audit_patch` with `{}`.
+`hellbeast mcp --repo /path/to/project` and call `audit_patch` with `{}`.
 With a check configured, two more tools become available.
 
 Example MCP stdio configuration for the installed CLI. Replace the project path
