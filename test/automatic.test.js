@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import { writeFileSync, mkdtempSync, rmSync, readFileSync, mkdirSync, readdirSync } from 'node:fs'
 import { project, audit } from '../audit.js'
+import { symlinkSync } from 'node:fs'
 
 function fixture(t) {
   const root = mkdtempSync(
@@ -123,6 +124,24 @@ test('Claude edits and Codex patches honor explicit function protection; shell c
   put('calc.js', 'export function other(){return 2}')
   assert.match(hook('Stop').reason, /outside-scope/)
 })
+test(
+  'scope guards follow a workspace alias for existing and new files',
+  { skip: process.platform === 'win32' },
+  (t) => {
+    const { root, cwd, put, hook } = fixture(t)
+    const alias = join(root, 'alias')
+    symlinkSync(cwd, alias, 'dir')
+    put('.hellbeast.json', '{"protect":["calc.js","locked"]}')
+    for (const file_path of ['calc.js', join(alias, 'locked', 'new.ts')]) {
+      const response = hook('PreToolUse', {
+        cwd: alias,
+        tool_name: 'Write',
+        tool_input: { file_path, content: 'export {}' },
+      })
+      assert.equal(response.hookSpecificOutput.permissionDecision, 'deny')
+    }
+  },
+)
 test('references to named functions detect potential unrelated edits', (t) => {
   const { hook, put } = fixture(t)
   hook('UserPromptSubmit', { prompt: 'fix total()' })

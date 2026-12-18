@@ -1,6 +1,23 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync } from 'node:fs'
-import { resolve, relative, sep, join } from 'node:path'
+import { resolve, relative, sep, join, dirname, basename } from 'node:path'
+import { realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
+
+// A worktree may be reached through an alias such as /var on macOS.
+// Resolve the nearest existing ancestor even for a not-yet-created file.
+function canonicalTarget(cwd, file) {
+  let parent = resolve(cwd, file)
+  const suffix = []
+  while (true) {
+    try {
+      return join(realpathSync(parent), ...suffix)
+    } catch (e) {
+      if (e.code !== 'ENOENT' || dirname(parent) === parent) throw e
+      suffix.unshift(basename(parent))
+      parent = dirname(parent)
+    }
+  }
+}
 
 function edits(input) {
   if (input.tool_name !== 'apply_patch')
@@ -96,7 +113,7 @@ async function handle(input) {
     const policy = baseline?.policy ?? rules(repo)
     if (!policy.protect.length && !policy.only.length) return {}
     for (const change of edits(input)) {
-      const p = relative(repo.root, resolve(input.cwd, change.file)).split(sep).join('/')
+      const p = relative(repo.root, canonicalTarget(input.cwd, change.file)).split(sep).join('/')
       if (p.startsWith('../') || p === '..') continue
       const fileRules = { ...policy, only: policy.only.map((s) => s.split('#')[0]) }
       let denied = restricted(p, null, fileRules)
